@@ -1,6 +1,6 @@
 [package]
 name = "rtpx"
-version = "1.0.5"
+version = "1.0.6"
 authors = ["glacierx <rong.xian@gmail.com>"]
 edition = "2021"
 description = "Safe Rust bindings for CTP (Comprehensive Transaction Platform) and its variations for Chinese financial markets"
@@ -18,9 +18,21 @@ path = "src/lib.rs"
 [features]
 channel = ["crossbeam-channel"]
 default = ["ctp"]  # Default SDK to build
-ctp = []          # CTP SDK
-atp = []          # ATP SDK
-xtp = []          # XTP SDK
+ctp = ["static-bind"]  # CTP SDK
+atp = ["static-bind"]  # ATP SDK
+xtp = ["static-bind"]  # XTP SDK
+# Everything the statically bound way needs: bindgen, and the decoding / XML helpers of the SDK
+# headers. Off for `default-features = false`, where only the runtime loader (`rtp::dynload`) is
+# built and no dependency is compiled at all.
+static-bind = [
+    "dep:bindgen",
+    "dep:encoding",
+    "dep:memchr",
+    "dep:simple-error",
+    "dep:time",
+    "dep:tokio",
+    "dep:xmltree",
+]
 
 # Ensure only one SDK is enabled
 [package.metadata.features]
@@ -28,21 +40,21 @@ mutually_exclusive = ["ctp", "atp", "xtp"]
 
 [dependencies]
 crossbeam-channel = { version = "0.5", optional = true }
-tokio="1.42"
-memchr = "2.3.3"
-encoding = "0.2"
-simple-error = "0.3.1"
+tokio = { version = "1.42", optional = true }
+memchr = { version = "2.3.3", optional = true }
+encoding = { version = "0.2", optional = true }
+simple-error = { version = "0.3.1", optional = true }
 # time="0.1.43"
-time="0.3"
+time = { version = "0.3", optional = true }
 
 [build-dependencies]
-bindgen="0.70"
+bindgen = { version = "0.70", optional = true }
 
 # For GB18030 encoding/decoding
-encoding = "0.2"
+encoding = { version = "0.2", optional = true }
 # For XML parsing
-xmltree="0.11.0"
-simple-error = "0.3.1"
+xmltree = { version = "0.11.0", optional = true }
+simple-error = { version = "0.3.1", optional = true }
 
 
 [profile.release]

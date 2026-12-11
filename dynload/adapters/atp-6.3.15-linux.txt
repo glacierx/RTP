@@ -1,0 +1,13 @@
+# Adapter manifest: atp 6.3.15, linux (headers: a pinned copy of the ones bundled under libs/atp; library: the
+# one bundled under libs/atp). Generates src/dynload/generated/atp_6_3_15_linux.rs. The library reports its
+# version without a leading "v".
+vendor = atp
+version = 6.3.15
+version_prefix = 6.3.15
+platform = linux
+header_dir = ../headers/atp/6.3.15/linux
+encoding = utf-8
+md5.ThostFtdcTraderApi.h = e7b7178384ea609a543b473037851ff6
+md5.ThostFtdcUserApiDataType.h = 0998e4c73ccca9cafeda2488436f7070
+lib_md5 = 5edf5f719dfac7acc90fe1c838cd3958
+lib_version = 6.3.15_20190220 15:47:00

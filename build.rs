@@ -1,10 +1,21 @@
+// Everything that generates the static bindings or uses a build-dependency is compiled only with
+// the `static-bind` feature (implied by each SDK feature). Without an SDK feature only the runtime
+// loader (`dynload`) is built and this script does nothing.
+#[cfg(feature = "static-bind")]
 use encoding::all::GB18030;
+#[cfg(feature = "static-bind")]
 use encoding::{decode, DecoderTrap};
+#[cfg(feature = "static-bind")]
 use std::env;
+#[cfg(feature = "static-bind")]
 use std::fs;
+#[cfg(feature = "static-bind")]
 use std::io::{Read, Write};
+#[cfg(feature = "static-bind")]
 use std::path::Path;
+#[cfg(feature = "static-bind")]
 use std::path::PathBuf;
+#[cfg(feature = "static-bind")]
 use xmltree::{Element, XMLNode};
 
 #[cfg(feature="ctp")]
@@ -13,12 +24,14 @@ const CTP_SO_NAME: &str = "libthosttraderapi_ctp.so";
 #[cfg(feature="atp")]
 const ATP_SO_NAME: &str = "libthosttraderapi_atp.so";
 
+#[cfg(feature = "static-bind")]
 pub fn gb18030_bytes_to_string(bytes: &[u8]) -> String {
     decode(bytes, DecoderTrap::Replace, GB18030)
         .0
         .unwrap_or_else(|e| e.into_owned())
 }
 
+#[cfg(feature = "static-bind")]
 #[derive(Debug)]
 struct ErrorEntry {
     id: String,
@@ -26,11 +39,13 @@ struct ErrorEntry {
     prompt: String,
 }
 
+#[cfg(feature = "static-bind")]
 #[derive(Debug)]
 struct Errors {
     errors: Vec<ErrorEntry>,
 }
 
+#[cfg(feature = "static-bind")]
 impl Errors {
     pub fn from_xml_element(element: Element) -> Result<Self, String> {
         let mut errors = Vec::new();
@@ -65,7 +80,14 @@ impl Errors {
     }
 }
 
+#[cfg(feature = "static-bind")]
 fn generate_error(input_xml: &Path, output_rs: &Path) -> Result<(), String> {
+    // Same rule as `generate_bindings`: the generated file is checked in, so leave it alone unless
+    // it is missing or a maintainer asked for regeneration.
+    if output_rs.exists() && env::var_os("RTPX_REGENERATE").is_none() {
+        return Ok(());
+    }
+
     let mut file_bytes = vec![];
     let mut input_file = std::fs::File::open(input_xml)
         .map_err(|e| format!("failed to open data_type header, {}", e))?;
@@ -120,10 +142,19 @@ fn generate_error(input_xml: &Path, output_rs: &Path) -> Result<(), String> {
     Ok(())
 }
 
+#[cfg(feature = "static-bind")]
 fn generate_bindings(
     header_file: &str,
     out_file: &str,
 ) -> Result<(), Box<dyn std::error::Error>> {
+    // The generated files are checked in. A build script must not rewrite the source tree (cargo
+    // refuses to publish a package whose files change while it verifies the build), and consumers
+    // need no libclang if nothing is regenerated. `RTPX_REGENERATE=1` forces it for maintainers.
+    let out_path = PathBuf::from(env::var("CARGO_MANIFEST_DIR")?).join(out_file);
+    if out_path.exists() && env::var_os("RTPX_REGENERATE").is_none() {
+        return Ok(());
+    }
+
     let bindings = bindgen::Builder::default()
         .header(header_file)
         // .use_core()
@@ -143,9 +174,7 @@ fn generate_bindings(
         .generate()
         .expect("Unable to generate bindings");
 
-    let out_path = PathBuf::from(env::var("CARGO_MANIFEST_DIR")?).join(out_file);
-    let binding_output = bindings.to_string().replace("c_char", "c_uchar");
-    let mut output_file =
+    let binding_output = bindings.to_string().replace("c_char", "c_uchar");    let mut output_file =
         std::fs::File::create(out_path).map_err(|e| format!("cannot create struct file, {}", e))?;
     output_file
         .write_all(binding_output.as_bytes())
@@ -154,6 +183,7 @@ fn generate_bindings(
     Ok(())
 }
 
+#[cfg(feature = "static-bind")]
 fn setup_api(api_type: &str, so_name: &str, orig_name: &str) {
     let out_dir = env::var("OUT_DIR").unwrap();
     let current_dir = env::var("CARGO_MANIFEST_DIR").unwrap();
@@ -188,6 +218,7 @@ fn setup_api(api_type: &str, so_name: &str, orig_name: &str) {
     println!("cargo:rerun-if-changed={}", source);
 }
 
+#[cfg(feature = "static-bind")]
 fn generate_trader_api(api_type: &str, so_name: &str, orig_name: &str) {
     let out_dir = std::env::var("OUT_DIR").unwrap();
     let current_dir = std::env::var("CARGO_MANIFEST_DIR").unwrap();
@@ -213,8 +244,10 @@ fn main() {
         panic!("Only one SDK feature can be enabled at a time");
     }
     if enabled_count == 0 {
-        panic!("At least one SDK feature must be enabled");
-    }    
+        // No SDK feature: only the runtime loader is built. No bindings are generated, no library
+        // is copied, no link search path is emitted.
+        return;
+    }
     // setup_api("ctp", CTP_SO_NAME, "libthosttraderapi.so");
     #[cfg(feature="atp")]
     setup_api("atp", ATP_SO_NAME, "libthosttraderapi.so");

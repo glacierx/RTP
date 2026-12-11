@@ -1,0 +1,11 @@
+atp 6.3.15 (linux) trader API headers, byte-for-byte copies (not edited) of libs/atp/include/ of this package
+(the headers of the statically bound SDK). Only the three headers the runtime loader reads are copied; the
+market-data header ThostFtdcMdApi.h is not.
+This copy is pinned to version 6.3.15: it does not follow libs/ when the bundled SDK is upgraded.
+version: 6.3.15
+target library: libs/atp/linux64/libthosttraderapi.so, md5 5edf5f719dfac7acc90fe1c838cd3958
+target library self-reported version: 6.3.15_20190220 15:47:00
+header md5:
+e7b7178384ea609a543b473037851ff6  ThostFtdcTraderApi.h
+0998e4c73ccca9cafeda2488436f7070  ThostFtdcUserApiDataType.h
+234b38ff50ee32126e92a3a1472c443c  ThostFtdcUserApiStruct.h

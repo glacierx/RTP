@@ -1,0 +1,9 @@
+# Development harness: builds and tests src/dynload on its own (no dependencies).
+# Not part of the published rtpx package.
+[package]
+name = "rtpx-dynload-harness"
+version = "0.1.0"
+edition = "2021"
+publish = false
+
+[workspace]

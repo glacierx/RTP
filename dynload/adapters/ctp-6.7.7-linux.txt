@@ -1,0 +1,12 @@
+# Adapter manifest: ctp 6.7.7, linux (headers: a pinned copy of the ones bundled under libs/ctp; library: the
+# one bundled under libs/ctp). Generates src/dynload/generated/ctp_6_7_7_linux.rs.
+vendor = ctp
+version = 6.7.7
+version_prefix = v6.7.7
+platform = linux
+header_dir = ../headers/ctp/6.7.7/linux
+encoding = utf-8
+md5.ThostFtdcTraderApi.h = 206f0575d81a47a619ce1f93b78b149f
+md5.ThostFtdcUserApiDataType.h = bf3bc40baa12f0b0c3729c2609fc5961
+lib_md5 = 5c94478e8e0e1ae8cb24e10d1f1f1a1c
+lib_version = v6.7.7_20240607 15:51:36.7347

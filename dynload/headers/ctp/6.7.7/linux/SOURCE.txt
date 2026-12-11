@@ -1,0 +1,11 @@
+ctp 6.7.7 (linux) trader API headers, byte-for-byte copies (not edited) of libs/ctp/include/ of this package
+(the headers of the statically bound SDK). Only the three headers the runtime loader reads are copied; the
+market-data header ThostFtdcMdApi.h is not.
+This copy is pinned to version 6.7.7: it does not follow libs/ when the bundled SDK is upgraded.
+version: 6.7.7
+target library: libs/ctp/linux64/thosttraderapi_se.so, md5 5c94478e8e0e1ae8cb24e10d1f1f1a1c
+target library self-reported version: v6.7.7_20240607 15:51:36.7347
+header md5:
+206f0575d81a47a619ce1f93b78b149f  ThostFtdcTraderApi.h
+bf3bc40baa12f0b0c3729c2609fc5961  ThostFtdcUserApiDataType.h
+9368ef06e6827d8901d063d86a28515a  ThostFtdcUserApiStruct.h

@@ -16,8 +16,27 @@ Safe Rust bindings for CTP and its variations
 
 ## Changelog
 
+### v1.0.6
+- Added the runtime loading layer (`rtp::dynload`): a vendor trader library is opened at run time, the
+  adapter is chosen by the library's self-reported version, and several vendor libraries can be driven in
+  one process — nothing is linked at build time. Static binding is unchanged; its optional dependencies
+  now sit behind the `static-bind` feature, so `default-features = false` builds the runtime loader alone
+  with no dependencies at all.
+- The generated bindings are checked in; `build.rs` regenerates them only when they are missing or when
+  `RTPX_REGENERATE=1` is set, instead of rewriting `src/` on every build. A published package therefore
+  builds without modifying its own source tree (and needs no libclang unless it regenerates).
+
 ### v1.0.5
 - Fixed build issue when compiling with the ATP feature by resolving SO_NAME constant redefinition in build.rs
+
+## Two ways to bind
+
+- **Static binding** (the default features, `ctp` / `atp`): bindings generated at build time from the SDK
+  bundled under `libs/`, linked to that one library. Behaviour as in v1.0.5; everything below describes it.
+- **Runtime loading** (`default-features = false`; module `rtp::dynload`): a vendor trader library is
+  opened at run time and driven through an adapter chosen by its self-reported version; several vendor
+  libraries can be held in one process. Its material lives in `src/dynload/` and `dynload/`; see
+  [`dynload/README.md`](dynload/README.md).
 
 ## 🌟 Features
 
